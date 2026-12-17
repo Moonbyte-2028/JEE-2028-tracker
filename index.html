@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827"><meta name="description" content="Personal JEE 2028 study logbook and progress tracker">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">
+<title>JEE 2028 Tracker</title>
+<style>
+:root{--bg:#0b1220;--panel:#131e30;--panel2:#1a2940;--line:#2b3a50;--text:#edf3fc;--muted:#9aabc1;--accent:#69a7ff;--green:#58d6a0;--red:#ff8585;--yellow:#f4c66b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;padding-bottom:85px}
+header{padding:22px 18px 16px;background:linear-gradient(135deg,#14243b,#101827);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.eyebrow{font-size:11px;letter-spacing:2px;color:var(--accent);font-weight:800}.brand{font-size:24px;font-weight:850;letter-spacing:-.7px}.sub{font-size:12px;color:var(--muted);margin-top:3px}
+main{max-width:760px;margin:auto;padding:16px;display:grid;gap:14px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat,.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px}.stat small,.muted{color:var(--muted)}.stat strong{display:block;font-size:24px;margin:3px 0}.stat small{font-size:11px}
+.card h2{font-size:16px;margin:0 0 13px}.card h3{font-size:14px;margin:16px 0 9px}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+label{display:block;font-size:12px;color:var(--muted);margin:0 0 5px}input,select,textarea{width:100%;background:#0d1727;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px;font:inherit;font-size:14px;min-width:0}textarea{resize:vertical}input:focus,select:focus,textarea:focus{outline:2px solid #477fc8;border-color:transparent}
+button{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 13px;border-radius:10px;font-weight:700;font-size:13px}button.primary{background:var(--accent);border-color:var(--accent);color:#081426}button.danger{color:var(--red)}button:active{transform:scale(.98)}
+nav{position:fixed;bottom:0;left:0;right:0;background:#101a2a;border-top:1px solid var(--line);display:flex;justify-content:center;z-index:10;padding:7px 5px max(7px,env(safe-area-inset-bottom))}
+nav button{flex:1;max-width:150px;border:0;background:transparent;color:var(--muted);padding:9px 2px;font-size:11px}nav button.active{color:var(--accent);background:#1c2c43}
+.view{display:none}.view.active{display:grid;gap:14px}.subject-row{display:grid;grid-template-columns:35px 1fr 1fr 1fr;gap:6px;align-items:center;margin:8px 0}.subject-row b{text-align:center}.subject-row input{padding:8px 5px;text-align:center;font-size:13px}
+.tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:12px;min-width:480px}td,th{border:1px solid var(--line);padding:7px;text-align:center}th{background:var(--panel2);color:var(--muted)}td:first-child{text-align:left}
+.hours-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.total-hours{background:#20334c;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}.total-hours strong{font-size:23px;display:block;margin-top:3px}
+.progress{height:8px;background:#26364c;border-radius:8px;overflow:hidden}.progress span{display:block;height:100%;background:var(--accent);border-radius:8px}
+.barline{display:grid;grid-template-columns:85px 1fr 38px;gap:8px;align-items:center;margin:10px 0;font-size:12px}.pill{display:inline-block;background:#20334c;border-radius:20px;padding:4px 8px;color:var(--accent);font-size:11px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}.history-item{padding:12px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}.history-item:last-child{border:0}
+.note{font-size:12px;color:var(--muted);line-height:1.5}.score button.selected{border-color:var(--accent);background:#203d61;color:#fff}
+@media(min-width:650px){main{padding:22px}.stats{gap:13px}.stat{padding:17px}.brand{font-size:28px}}
+</style></head>
+<body>
+<header><div class="top"><div><div class="eyebrow">YOUR JEE 2028 JOURNEY</div><div class="brand">Study Tracker</div><div class="sub">Numbers don't lie. Progress every day.</div></div><div class="pill">CLASS 11</div></div></header>
+<main>
+<div class="stats"><div class="stat"><small>Total study</small><strong id="s-hours">0h</strong><small>Logged time</small></div><div class="stat"><small>Questions</small><strong id="s-questions">0</strong><small>Attempted</small></div><div class="stat"><small>Accuracy</small><strong id="s-accuracy">0%</strong><small>Overall</small></div></div>
+<section id="home" class="view active">
+ <div class="card"><h2>Today's overview</h2><div class="grid2"><div><label>Days logged</label><strong id="s-days">0</strong></div><div><label>Average study / day</label><strong id="s-average">0h</strong></div></div><h3>Subject-wise questions</h3><div id="subject-progress"></div></div>
+ <div class="card"><h2>Last 7 days</h2><div id="weekly" style="display:flex;gap:9px;align-items:end;height:110px"></div></div>
+ <div class="card"><h2>Ready for today's work?</h2><p class="note">Set your morning targets, log subject-wise study time and questions, then plan tomorrow.</p><button class="primary" style="width:100%" onclick="newToday()">＋ Open today's log</button></div>
+ <div class="card"><h2>Quick reminder</h2><p class="note">Focus on understanding, consistent practice and reviewing mistakes. A realistic plan completed well beats an overloaded plan.</p></div>
+</section>
+<section id="log" class="view">
+ <div class="card"><div class="grid2"><div><label>Log date</label><input type="date" id="date"></div><div><label>Day</label><input id="day" readonly></div></div></div>
+ <div class="card"><h2>TOP · Morning plan</h2><label>Physics</label><textarea id="planP" rows="2" placeholder="Topics, chapters or tasks"></textarea><label style="margin-top:9px">Chemistry</label><textarea id="planC" rows="2" placeholder="Topics, chapters or tasks"></textarea><label style="margin-top:9px">Mathematics</label><textarea id="planM" rows="2" placeholder="Topics, chapters or tasks"></textarea></div>
+ <div class="card"><h2>A · Daily targets</h2><div class="grid2"><div><label>Self-study target (hours)</label><input id="targetHours" type="number" min="0" value="6"></div><div><label>Total questions target</label><input id="targetQuestions" type="number" min="0" value="100"></div></div><h3>Subject question targets</h3><div class="grid3"><div><label>Physics</label><input id="targetP" type="number" min="0"></div><div><label>Chemistry</label><input id="targetC" type="number" min="0"></div><div><label>Maths</label><input id="targetM" type="number" min="0"></div></div><label style="margin-top:12px">Backlog / revision</label><textarea id="backlog" rows="2"></textarea></div>
+  <div class="card"><h2>B · Self-study time</h2><p class="note">Enter hours studied in each subject. Total time is added automatically.</p><div class="total-hours"><label>Total self-study time</label><strong id="totalTime">0h</strong></div><div class="hours-grid"><div><label>Physics (hours)</label><input id="studyP" type="number" min="0" step="0.25" placeholder="0"></div><div><label>Chemistry (hours)</label><input id="studyC" type="number" min="0" step="0.25" placeholder="0"></div><div><label>Maths (hours)</label><input id="studyM" type="number" min="0" step="0.25" placeholder="0"></div></div></div>
+  <div class="card"><h2>C · Question analysis</h2><p class="note">Enter question counts for each subject. Accuracy is calculated automatically.</p><div class="tablewrap"><table><thead><tr><th>Metric</th><th>Physics</th><th>Chemistry</th><th>Maths</th><th>Total</th></tr></thead><tbody id="analysis"></tbody></table></div><div class="grid2" style="margin-top:12px"><div class="stat"><small>Overall accuracy</small><strong id="accuracy">0%</strong></div><div class="stat"><small>Correct (1st + 2nd)</small><strong id="correct">0</strong></div></div></div>
+  <div class="card"><h2>D · End-of-day review</h2><label>Tomorrow's First Task</label><input id="tomorrow" placeholder="Your first task tomorrow"><h3>Today's Score</h3><div class="grid2 score" id="scoreButtons"><button data-score="10">Excellent · 9–10</button><button data-score="8">Good · 7–8</button><button data-score="6">Acceptable · 5–6</button><button data-score="3">Poor · 0–4</button></div><p class="note" id="scoreLabel">No score selected</p></div>
+ <div class="actions"><button class="primary" id="save">Save daily log</button><button id="clear">Clear form</button></div><p class="note" id="saveStatus">Logs are stored on this device. Export backups regularly.</p>
+</section>
+<section id="history" class="view"><div class="card"><div class="top"><h2>Daily history</h2><button id="export">Export CSV</button></div><div id="historyList" class="note">No logs saved yet.</div></div></section>
+<section id="settings" class="view"><div class="card"><h2>App & data</h2><p class="note">Your logs are stored locally on this phone/browser. They are not automatically synced to another device. Export a CSV backup regularly.</p><div class="actions"><button id="backup">Download backup (JSON)</button><button id="restore">Restore backup</button><input id="restoreFile" type="file" accept=".json,application/json" hidden></div><h3>Install on Android</h3><p class="note">Open this app's website in Chrome, tap the three-dot menu, then choose “Install app” or “Add to Home screen”. Installation requires the app to be hosted securely (HTTPS).</p><h3>Privacy</h3><p class="note">No account is required. Entries stay in this browser's local storage unless you export them.</p><button class="danger" id="erase">Delete all saved logs</button></div></section>
+</main>
+<nav><button class="active" data-view="home">⌂<br>Home</button><button data-view="log">✎<br>Daily log</button><button data-view="history">▤<br>History</button><button data-view="settings">⚙<br>Settings</button></nav>
+<script>
+const $=id=>document.getElementById(id),subjects=['Physics','Chemistry','Maths'],keys=['P','C','M'],metrics=['Attempted','Correct in 1st Attempt','Correct in 2nd Attempt','Doubt'];let logs=[],score=null,currentOriginal=null;
+try{logs=JSON.parse(localStorage.getItem('jee28logs')||'[]')}catch(e){}
+function persist(){localStorage.setItem('jee28logs',JSON.stringify(logs));render()}
+function dateToday(){let d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+function updateDay(){let d=new Date(($('date').value||dateToday())+'T12:00:00');$('day').value=d.toLocaleDateString('en-IN',{weekday:'long'})}
+function buildTables(){
+ $('analysis').innerHTML=metrics.map((m,mi)=>`<tr><td>${m}</td>${keys.map(k=>`<td><input type="number" min="0" id="q${mi}${k}" value="0" class="qinput"></td>`).join('')}<td id="sum${mi}">0</td></tr>`).join('');
+}
+function calc(){
+ let hours=keys.map(k=>Math.max(0,+$('study'+k).value||0)),totalHours=hours.reduce((a,b)=>a+b,0);
+ $('totalTime').textContent=Number(totalHours.toFixed(2))+'h';
+ let ar=keys.map(k=>metrics.map((m,i)=>Math.max(0,+$('q'+i+k).value||0)));
+ let attempted=ar.reduce((n,a)=>n+a[0],0),correct=ar.reduce((n,a)=>n+a[1]+a[2],0);
+ metrics.forEach((m,i)=>$('sum'+i).textContent=ar.reduce((n,a)=>n+a[i],0));
+ $('accuracy').textContent=(attempted?Math.round(correct/attempted*100):0)+'%';$('correct').textContent=correct;
+ return {hours,totalHours,ar,attempted,correct,totalMinutes:Math.round(totalHours*60)};
+}
+function collect(){let c=calc();return {...(currentOriginal||{}),date:$('date').value,day:$('day').value,studyHours:{P:c.hours[0],C:c.hours[1],M:c.hours[2]},analysis:c.ar,analysisVersion:2,tomorrow:$('tomorrow').value,score};}
+function fill(o={}){
+ currentOriginal=o.date?o:null;$('date').value=o.date||dateToday();updateDay();
+ if(o.studyHours){keys.forEach(k=>$('study'+k).value=o.studyHours[k]??0)}else{let old=[0,0,0];(o.sessions||[]).forEach(v=>{let t=String(v.task||'').toLowerCase(),i=t.includes('phys')?0:t.includes('chem')?1:t.includes('math')?2:-1;if(i>=0)old[i]+=(+v.minutes||0)/60});keys.forEach((k,i)=>$('study'+k).value=Number(old[i].toFixed(2)))}
+ keys.forEach((k,i)=>metrics.forEach((m,j)=>{let v=o.analysis?.[i]?.[j]??0;if(!o.analysisVersion&&j>=2)v=0;$('q'+j+k).value=v}));
+ $('tomorrow').value=o.tomorrow||'';score=o.score??null;updateScore();calc();
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function newToday(){fill({date:dateToday()});show('log')}
+function show(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===v));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===v));window.scrollTo(0,0)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.view));
+$('date').value=dateToday();$('date').onchange=()=>{updateDay();if(currentOriginal&&currentOriginal.date!==$('date').value)currentOriginal=null};buildTables();['studyP','studyC','studyM'].forEach(id=>$(id).addEventListener('input',calc));document.querySelectorAll('.qinput').forEach(x=>x.addEventListener('input',calc));$('scoreButtons').querySelectorAll('button').forEach(b=>b.onclick=()=>{score=+b.dataset.score;updateScore()});
+function updateScore(){$('scoreButtons').querySelectorAll('button').forEach(b=>b.classList.toggle('selected',+b.dataset.score===score));$('scoreLabel').textContent=score===null?'No score selected':'Selected score: '+score+' / 10'}
+$('save').onclick=()=>{let o=collect();if(!o.date)return alert('Choose a date first.');logs=logs.filter(x=>x.date!==o.date);logs.push(o);logs.sort((a,b)=>a.date.localeCompare(b.date));persist();$('saveStatus').textContent='Saved successfully · '+o.date};
+$('clear').onclick=()=>{if(confirm('Clear the current form? Unsaved changes will be lost.'))fill({date:dateToday()})};
+function render(){let totalM=logs.reduce((n,l)=>n+(l.studyHours?Object.values(l.studyHours).reduce((a,h)=>a+(+h||0),0)*60:(l.sessions||[]).reduce((a,s)=>a+(+s.minutes||0),0)),0),totalQ=logs.reduce((n,l)=>n+(l.analysis||[]).reduce((a,s)=>a+(+s[0]||0),0),0),totalC=logs.reduce((n,l)=>n+(l.analysis||[]).reduce((a,s)=>a+(+s[1]||0)+(l.analysisVersion===2?(+s[2]||0):0),0),0);$('s-hours').textContent=(totalM/60).toFixed(1)+'h';$('s-questions').textContent=totalQ;$('s-accuracy').textContent=(totalQ?Math.round(totalC/totalQ*100):0)+'%';$('s-days').textContent=logs.length;$('s-average').textContent=(totalM/60/Math.max(1,logs.length)).toFixed(1)+'h';
+ let totals=[0,0,0];logs.forEach(l=>(l.analysis||[]).forEach((a,i)=>totals[i]+=+a[0]||0));let max=Math.max(1,...totals);$('subject-progress').innerHTML=subjects.map((s,i)=>`<div class="barline"><b>${s}</b><div class="progress"><span style="width:${totals[i]/max*100}%"></span></div><span>${totals[i]}</span></div>`).join('');
+ let days=Array.from({length:7},(_,i)=>{let d=new Date();d.setDate(d.getDate()-6+i);let key=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');let l=logs.find(x=>x.date===key),m=(l?.studyHours?Object.values(l.studyHours).reduce((n,h)=>n+(+h||0),0)*60:(l?.sessions||[]).reduce((n,s)=>n+(+s.minutes||0),0));return {key,m,label:d.toLocaleDateString('en',{weekday:'short'})}});$('weekly').innerHTML=days.map(d=>`<div style="flex:1;text-align:center;height:100%;display:flex;flex-direction:column;justify-content:end;gap:5px"><small class="muted">${d.m?Math.round(d.m/60*10)/10+'h':''}</small><div style="height:${Math.max(3,Math.min(65,d.m/480*65))}px;background:var(--accent);border-radius:5px 5px 2px 2px"></div><small class="muted">${d.label}</small></div>`).join('');
+ $('historyList').innerHTML=logs.length?[...logs].reverse().map(l=>{let a=l.analysis||[],q=a.reduce((n,s)=>n+s[0],0),c=a.reduce((n,s)=>n+s[1]+(l.analysisVersion===2?(+s[2]||0):0),0),m=(l.studyHours?Object.values(l.studyHours).reduce((n,h)=>n+(+h||0),0)*60:(l.sessions||[]).reduce((n,s)=>n+(+s.minutes||0),0));return `<div class="history-item"><div><b>${l.date}</b><div class="note">${q} questions · ${(m/60).toFixed(1)}h · ${q?Math.round(c/q*100):0}% accuracy</div></div><div class="actions" style="flex:0 0 auto"><button data-edit="${l.date}">View</button><button class="danger" data-delete="${l.date}">×</button></div></div>`}).join(''):'No logs saved yet.';
+ $('historyList').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{fill(logs.find(l=>l.date===b.dataset.edit));show('log')});$('historyList').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{if(confirm('Delete this daily log?')){logs=logs.filter(l=>l.date!==b.dataset.delete);persist()}});
+}
+function download(name,content,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+$('export').onclick=()=>{let cols=['Date','Day','Physics hours','Chemistry hours','Maths hours','Total study hours','Questions attempted','Correct 1st attempt','Correct 2nd attempt','Doubt','Accuracy %','Today score','Tomorrow first task'];let rows=logs.map(l=>{let a=l.analysis||[],q=a.reduce((n,x)=>n+(+x[0]||0),0),c1=a.reduce((n,x)=>n+(+x[1]||0),0),c2=a.reduce((n,x)=>n+(l.analysisVersion===2?(+x[2]||0):0),0),d=a.reduce((n,x)=>n+(l.analysisVersion===2?(+x[3]||0):0),0),h=l.studyHours||{},ph=+h.P||0,ch=+h.C||0,mh=+h.M||0,legacyMinutes=(l.sessions||[]).reduce((n,x)=>n+(+x.minutes||0),0),total=ph+ch+mh||(legacyMinutes/60);return [l.date,l.day,ph,ch,mh,total,q,c1,c2,d,q?Math.round((c1+c2)/q*100):0,l.score,l.tomorrow]});download('JEE-2028-Study-Tracker.csv',[cols,...rows].map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv')};
+$('backup').onclick=()=>download('jee-2028-backup.json',JSON.stringify(logs,null,2),'application/json');$('restore').onclick=()=>$('restoreFile').click();$('restoreFile').onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());if(!Array.isArray(x))throw 0;if(confirm('Replace existing logs with this backup?')){logs=x;persist();alert('Backup restored.')}}catch(e){alert('That backup file could not be read.')}};
+$('erase').onclick=()=>{if(confirm('Permanently delete all saved logs from this browser? Export a backup first if needed.')){logs=[];persist()}};
+render();fill({date:dateToday()});
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
